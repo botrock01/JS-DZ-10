@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>завдання 1</h1>
+    <div id="news"></div>
+    <h1>завдання 2</h1>
+    <div id="news2"></div>
+    <script>
+        class News {
+    constructor(title, text, tags, publishDate) {
+        this.title = title;
+        this.text = text;
+        this.tags = tags;
+        this.publishDate = new Date(publishDate);
+    }
+//1
+    getFormattedDate() {
+        const now = new Date();
+        const diffMs = now - this.publishDate;
+        const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+        if (diffDays < 1) {
+            return "сьогодні";
+        } 
+        else if (diffDays < 7) {
+            return `${diffDays} днів тому`;
+        } 
+        else {
+            const d = String(this.publishDate.getDate()).padStart(2, "0");
+            const m = String(this.publishDate.getMonth() + 1).padStart(2, "0");
+            const y = this.publishDate.getFullYear();
+            return `${d}.${m}.${y}`;
+        }
+    }
+
+    print(containerId) {
+        const container = document.getElementById(containerId);
+
+        container.innerHTML = `
+            <h2>${this.title}</h2>
+            <div style="color: gray; font-size: 14px;">${this.getFormattedDate()}</div>
+            <p>${this.text}</p>
+            <div style="color: #555;">
+                ${this.tags.map(tag => `#${tag}`).join(" ")}
+            </div>
+        `;
+    }
+}
+const news = new News(
+    "What is Lorem Ipsum?",
+    "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book.",
+    ["lorem", "ipsum", "text"],
+    "2025-12-22"
+);
+
+news.print("news");
+//2
+class NewsFeed {
+    constructor() {
+        this.newsList = [];
+    }
+
+    get count() {
+        return this.newsList.length;
+    }
+
+    addNews(news) {
+        this.newsList.push(news);
+    }
+
+    removeNews(index) {
+        if (index >= 0 && index < this.newsList.length) {
+            this.newsList.splice(index, 1);
+        }
+    }
+
+    sortByDate() {
+        this.newsList.sort((a, b) => b.publishDate - a.publishDate);
+    }
+
+    findByTag(tag) {
+        return this.newsList.filter(news =>
+            news.tags.includes(tag)
+        );
+    }
+
+    printAll(containerId) {
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+
+        this.newsList.forEach(news => {
+            const div = document.createElement("div");
+            div.innerHTML = `
+                <h3>${news.title}</h3>
+                <p>${news.text}</p>
+                <div>${news.tags.map(t => `#${t}`).join(" ")}</div>
+                <hr>
+            `;
+            container.appendChild(div);
+        });
+    }
+}
+const feed = new NewsFeed();
+
+feed.addNews(new News(
+    "What is Lorem Ipsum?",
+    "Lorem Ipsum is simply dummy text.",
+    ["lorem", "ipsum"],
+    "2025-12-22"
+));
+
+feed.addNews(new News(
+    "JavaScript News",
+    "усім привіт я JS!",
+    ["javascript", "news"],
+    "2025-12-20"
+));
+
+console.log("Кількість новин:", feed.count);
+
+feed.sortByDate();
+feed.printAll("news2");
+
+const found = feed.findByTag("lorem");
+console.log("Знайдено за тегом lorem:", found);
+    </script>
+</body>
+</html>
